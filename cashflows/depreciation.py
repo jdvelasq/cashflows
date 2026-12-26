@@ -363,17 +363,18 @@ def depreciation_db(costs, life, salvalue=None, factor=1, convert_to_sl=True, de
         rem_cost = costs[index]
         xdepr = [0] * int(life[index])
 
-        sl_depr = (costs[index] - salvalue[index]) / life[index]
+        salvage = costs[index] * salvalue[index] / 100
+        sl_depr = (costs[index] - salvage) / life[index]
 
         for time in range(int(life[index])):
             xdepr[time] = rem_cost * xfactor
             if convert_to_sl is True and xdepr[time] < sl_depr:
                 xdepr[time] = sl_depr
             rem_cost -= xdepr[time]
-            if rem_cost < salvalue[index]:
+            if rem_cost < salvage:
                 rem_cost += xdepr[time]
-                xdepr[time] = rem_cost - salvalue[index]
-                rem_cost = salvalue[index]
+                xdepr[time] = rem_cost - salvage
+                rem_cost = salvage
 
         for time in range(int(life[index])):
             if index + time  < len(costs):

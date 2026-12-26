@@ -712,11 +712,12 @@ def equivalent_rate(nrate=None, erate=None, prate=None):
         return 100  * (factor**(1/(len(prate) - 1)) - 1)
 
     if erate is not None:
-        pyr = getpyr(erate)
+        # Geometric mean of annual accumulation factors for equal periods.
+        getpyr(erate)
         factor = 1
         for element in erate[1:]:
-            factor *= (1 + (numpy.power(1 + element/100, 1. / pyr) - 1))
-        return 100  * (factor**(1/(len(value) - 1)) - 1)
+            factor *= 1 + element / 100
+        return 100 * (factor ** (1 / (len(erate) - 1)) - 1)
 
 
 

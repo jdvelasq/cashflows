@@ -564,6 +564,8 @@ def amortize(pval=None, fval=None, pmt=None, nrate=None, nper=None, due=0, pyr=1
 
     if int(nper) != nper:
         nper = int(nper + 0.9)
+    else:
+        nper = int(nper)
 
     # variable definition
     begbal = [0] * (nper + 1)

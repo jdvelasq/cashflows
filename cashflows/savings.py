@@ -95,6 +95,7 @@ def savings(deposits, nrate, initbal=0):
     """
     verify_period_range([deposits, nrate])
 
+    deposits = deposits.copy()  # Cap withdrawals on a private schedule.
     begbal = deposits.copy()
     interest = deposits.copy()
     endbal = deposits.copy()

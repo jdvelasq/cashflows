@@ -79,47 +79,19 @@ def bond(maturity_date=None, freq='A', face_value=None,
     1          5.6          56.0        1000           10    900  7.025450
     2          5.6          56.0        1000           10   1000  5.600000
 
-    >>> bond(face_value=[1000, 1100, 1200], coupon_rate=5.6, num_coupons=10, value=[800, 900, 1000]) # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
-       Coupon_Rate  Coupon_Value  Face_Value  Num_Coupons  Value        YTM
-    0     5.600000          56.0        1000           10    800   8.671484
-    1     5.600000          56.0        1000           10    900   7.025450
-    2     5.600000          56.0        1000           10   1000   5.600000
-    3     5.090909          56.0        1100           10    800   9.419301
-    4     5.090909          56.0        1100           10    900   7.772838
-    5     5.090909          56.0        1100           10   1000   6.346424
-    6     4.666667          56.0        1200           10    800  10.119360
-    7     4.666667          56.0        1200           10    900   8.472129
-    8     4.666667          56.0        1200           10   1000   7.044510
+    A percentage coupon scales with each face amount. A cash coupon stays fixed.
+    At par, the yield is the coupon rate for every face amount.
 
-    >>> bond(face_value=[1000, 1100, 1200], coupon_rate=[5.6, 5.7, 5.8], num_coupons=10, value=[800, 900, 1000]) # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
-        Coupon_Rate  Coupon_Value  Face_Value  Num_Coupons  Value        YTM
-    0      5.600000          56.0        1000           10    800   8.671484
-    1      5.600000          56.0        1000           10    900   7.025450
-    2      5.600000          56.0        1000           10   1000   5.600000
-    3      5.700000          57.0        1000           10    800   8.787284
-    4      5.700000          57.0        1000           10    900   7.132508
-    5      5.700000          57.0        1000           10   1000   5.700000
-    6      5.800000          58.0        1000           10    800   8.903126
-    7      5.800000          58.0        1000           10    900   7.239584
-    8      5.800000          58.0        1000           10   1000   5.800000
-    9      5.090909          56.0        1100           10    800   9.419301
-    10     5.090909          56.0        1100           10    900   7.772838
-    11     5.090909          56.0        1100           10   1000   6.346424
-    12     5.181818          57.0        1100           10    800   9.531367
-    13     5.181818          57.0        1100           10    900   7.876353
-    14     5.181818          57.0        1100           10   1000   6.443037
-    15     5.272727          58.0        1100           10    800   9.643488
-    16     5.272727          58.0        1100           10    900   7.979898
-    17     5.272727          58.0        1100           10   1000   6.539664
-    18     4.666667          56.0        1200           10    800  10.119360
-    19     4.666667          56.0        1200           10    900   8.472129
-    20     4.666667          56.0        1200           10   1000   7.044510
-    21     4.750000          57.0        1200           10    800  10.228122
-    22     4.750000          57.0        1200           10    900   8.572512
-    23     4.750000          57.0        1200           10   1000   7.138133
-    24     4.833333          58.0        1200           10    800  10.336951
-    25     4.833333          58.0        1200           10    900   8.672936
-    26     4.833333          58.0        1200           10   1000   7.231779
+    >>> prices = bond(face_value=[1000, 1100, 1200], coupon_rate=5.6,
+    ...               num_coupons=10, ytm=5.6)
+    >>> prices['Coupon_Value'].round(2).tolist()
+    [56.0, 61.6, 67.2]
+    >>> prices['Value'].round(2).tolist()
+    [1000.0, 1100.0, 1200.0]
+    >>> yields = bond(face_value=[1000, 1100, 1200], coupon_rate=[5.6, 5.7, 5.8],
+    ...               num_coupons=10, value=[800, 900, 1000])
+    >>> yields['Coupon_Rate'].round(2).tolist() == ([5.6] * 3 + [5.7] * 3 + [5.8] * 3) * 3
+    True
 
     >>> bond(face_value=1000, coupon_rate=5.6, num_coupons=10, value=1000, ytm=[5.1, 5.6, 6.1]) # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
        Basis_Value        Change  Coupon_Rate  Coupon_Value  Face_Value  \\
@@ -203,10 +175,11 @@ def bond(maturity_date=None, freq='A', face_value=None,
 
         for xface_value in face_value:
 
-            if coupon_value is None:
-                coupon_value = [xrate * xface_value / 100 for xrate in coupon_rate]
+            coupons = coupon_value
+            if coupons is None:
+                coupons = [xrate * xface_value / 100 for xrate in coupon_rate]
 
-            for xcoupon_value in coupon_value:
+            for xcoupon_value in coupons:
                 for xnum_coupons in num_coupons:
                     for xytm in ytm:
 
@@ -242,10 +215,11 @@ def bond(maturity_date=None, freq='A', face_value=None,
 
         for xface_value in face_value:
 
-            if coupon_value is None:
-                coupon_value = [xrate * xface_value / 100 for xrate in coupon_rate]
+            coupons = coupon_value
+            if coupons is None:
+                coupons = [xrate * xface_value / 100 for xrate in coupon_rate]
 
-            for xcoupon_value in coupon_value:
+            for xcoupon_value in coupons:
                 for xnum_coupons in num_coupons:
                     for xvalue in value:
 

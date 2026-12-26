@@ -398,8 +398,9 @@ def fixed_ppal_loan(amount, nrate, grace=0, dispoints=0, orgpoints=0,
 
         if time == 0:
             begppalbal[time] = 0
-            endppalbal[time] = amount - prepmt[time]
-            totpmt[time] = amount * (dispoints + orgpoints) / 100
+            ppalpmt[time] = min(prepmt[time], amount)
+            endppalbal[time] = amount - ppalpmt[time]
+            totpmt[time] = amount * (dispoints + orgpoints) / 100 + ppalpmt[time]
             ### intpmt[time] = amount * dispoints / 100
         else:
             begppalbal[time] = endppalbal[time - 1]
@@ -415,7 +416,6 @@ def fixed_ppal_loan(amount, nrate, grace=0, dispoints=0, orgpoints=0,
                 totpmt[time] = begppalbal[time] + intpmt[time]
                 ppalpmt[time] = begppalbal[time]
                 endppalbal[time] = begppalbal[time] - ppalpmt[time]
-                prepmt[time] = 0
                 pmt = 0
 
 
@@ -569,12 +569,12 @@ def fixed_rate_loan(amount, nrate, life, start, freq='A', grace=0,
 
     # present value of the balloon payments
     if balloonpmt is not None:
-        balloonpv = timevalue(cflo=balloonpmt, prate=nrate, base_date=grace)
+        balloonpv = timevalue(cflo=balloonpmt, prate=nrate / getpyr(nrate), base_date=grace)
     else:
         balloonpv = 0
 
     pyr = getpyr(nrate)
-    pmt = pvpmt(pmt=None, pval=-amount+balloonpv, nrate=nrate[0], nper=len(nrate)-1, pyr=pyr)
+    pmt = pvpmt(pmt=None, pval=-amount+balloonpv, nrate=nrate[0], nper=life, pyr=pyr)
     pmts = nrate.copy()
     pmts[:] = 0
     for time in range(1, life + 1):
@@ -625,7 +625,6 @@ def fixed_rate_loan(amount, nrate, life, start, freq='A', grace=0,
                     ppalpmt[time] = begppalbal[time]
                     endppalbal[time] = begppalbal[time] - ppalpmt[time]
                     pmts[time] = 0
-                    prepmt[time] = 0
 
     data = {'Beg_Ppal_Amount':begppalbal}
     result = Loan(life=life, amount=amount, grace=grace, nrate=nrate,
@@ -785,7 +784,11 @@ def buydown_loan(amount, nrate, grace=0, dispoints=0, orgpoints=0, prepmt=None):
                 # balance
                 begppalbal[time] = endppalbal[time - 1]
                 intpmt[time] = begppalbal[time] * nrate[time] / pyr / 100
-                ppalpmt[time] = totpmt[time] - intpmt[time]
+                if totpmt[time] >= begppalbal[time] + intpmt[time]:
+                    ppalpmt[time] = begppalbal[time]
+                    totpmt[time] = ppalpmt[time] + intpmt[time]
+                else:
+                    ppalpmt[time] = totpmt[time] - intpmt[time]
                 endppalbal[time] = begppalbal[time] - ppalpmt[time]
 
 
